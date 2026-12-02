@@ -1,7 +1,18 @@
-import { useState, useEffect } from "react"
+import { useState, useEffect, useCallback } from "react"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Plus, Search, MoreHorizontal, FileEdit, Trash2, Eye } from "lucide-react"
+import {
+  Plus,
+  Search,
+  MoreHorizontal,
+  FileEdit,
+  Trash2,
+  Eye,
+  ChevronLeft,
+  ChevronRight,
+  ChevronsLeft,
+  ChevronsRight,
+} from "lucide-react"
 import { Input } from "@/components/ui/input"
 import {
   Table,
@@ -19,6 +30,13 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Vendor } from "./types"
@@ -30,26 +48,45 @@ import { toast } from "sonner"
 export default function VendorsPage() {
   const navigate = useNavigate()
   const [vendors, setVendors] = useState<Vendor[]>([])
+  const [totalCount, setTotalCount] = useState(0)
   const [isLoading, setIsLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState("")
+  const [debouncedSearch, setDebouncedSearch] = useState("")
+  const [pageNumber, setPageNumber] = useState(1)
+  const [pageSize, setPageSize] = useState(10)
 
-  const loadVendors = async () => {
+  // Debounce search input
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedSearch(searchQuery)
+      setPageNumber(1)
+    }, 400)
+    return () => clearTimeout(handler)
+  }, [searchQuery])
+
+  const loadVendors = useCallback(async () => {
     setIsLoading(true)
     try {
-      const data = await vendorsApi.getAll()
-      setVendors(Array.isArray(data) ? data : [])
+      const res = await vendorsApi.getPaged({
+        pageNumber,
+        pageSize,
+        searchTerm: debouncedSearch.trim() || undefined,
+      })
+      setVendors(Array.isArray(res.vendors) ? res.vendors : [])
+      setTotalCount(typeof res.totalCount === "number" ? res.totalCount : 0)
     } catch (err: any) {
       console.error("Failed to load vendors:", err)
       toast.error(err?.message || "Failed to load vendors")
       setVendors([])
+      setTotalCount(0)
     } finally {
       setIsLoading(false)
     }
-  }
+  }, [pageNumber, pageSize, debouncedSearch])
 
   useEffect(() => {
     loadVendors()
-  }, [])
+  }, [loadVendors])
 
   const [isFormOpen, setIsFormOpen] = useState(false)
   const [selectedVendor, setSelectedVendor] = useState<Vendor | null>(null)
@@ -97,15 +134,24 @@ export default function VendorsPage() {
     }
   }
 
-  const filteredVendors = vendors.filter(
-    (v) =>
-      (v.vendorName || v.name || "").toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (v.contactPersonName || v.contactPerson || "").toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (v.mobileNumber || v.phone || "").toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (v.email || "").toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (v.vendorPrefix || "").toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (v.gstin || "").toLowerCase().includes(searchQuery.toLowerCase())
-  )
+  const totalPages = Math.max(1, Math.ceil(totalCount / pageSize))
+  const currentPage = Math.min(pageNumber, totalPages)
+  const startRow = totalCount === 0 ? 0 : (currentPage - 1) * pageSize + 1
+  const endRow = Math.min(currentPage * pageSize, totalCount)
+
+  const getPageNumbers = () => {
+    const pages: (number | "...")[] = []
+    if (totalPages <= 7) {
+      for (let i = 1; i <= totalPages; i++) pages.push(i)
+    } else if (currentPage <= 4) {
+      pages.push(1, 2, 3, 4, 5, "...", totalPages)
+    } else if (currentPage >= totalPages - 3) {
+      pages.push(1, "...", totalPages - 4, totalPages - 3, totalPages - 2, totalPages - 1, totalPages)
+    } else {
+      pages.push(1, "...", currentPage - 1, currentPage, currentPage + 1, "...", totalPages)
+    }
+    return pages
+  }
 
   return (
     <div className="flex flex-col gap-6">
@@ -133,7 +179,6 @@ export default function VendorsPage() {
                 className="pl-8"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                disabled={isLoading}
               />
             </div>
           </div>
@@ -164,7 +209,7 @@ export default function VendorsPage() {
                 ))}
               </TableBody>
             </Table>
-          ) : filteredVendors.length === 0 ? (
+          ) : vendors.length === 0 ? (
             <div className="flex flex-col items-center justify-center p-8 text-center">
               <h3 className="mt-4 text-lg font-semibold">No Vendors Found</h3>
               <p className="mb-4 text-sm text-muted-foreground">
@@ -185,7 +230,7 @@ export default function VendorsPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filteredVendors.map((vendor) => (
+                {vendors.map((vendor) => (
                   <TableRow key={vendor.id}>
                     <TableCell>
                       <div className="flex items-center gap-1.5">
@@ -244,6 +289,128 @@ export default function VendorsPage() {
               </TableBody>
             </Table>
           )}
+
+          {/* Pagination Footer */}
+          <div className="flex flex-col md:flex-row items-center justify-between gap-4 px-4 py-3 border-t text-xs text-muted-foreground">
+            <div className="flex items-center gap-4">
+              <div>
+                Showing <span className="font-semibold text-foreground">{startRow}</span> to{" "}
+                <span className="font-semibold text-foreground">{endRow}</span> of{" "}
+                <span className="font-semibold text-foreground">{totalCount}</span> vendors
+              </div>
+
+              <div className="flex items-center gap-2">
+                <span className="whitespace-nowrap">Rows per page</span>
+                <Select
+                  value={String(pageSize)}
+                  onValueChange={(val) => {
+                    if (val) {
+                      setPageSize(Number(val))
+                      setPageNumber(1)
+                    }
+                  }}
+                >
+                  <SelectTrigger className="h-8 w-[72px] text-xs">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {[10, 20, 30, 50, 100].map((size) => (
+                      <SelectItem key={size} value={String(size)} className="text-xs">
+                        {size}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1 sm:gap-1.5 w-full md:w-auto justify-center md:justify-end">
+              <div className="text-xs text-muted-foreground font-medium mr-2 whitespace-nowrap bg-muted/40 px-2.5 py-1 rounded-md border">
+                Page <span className="font-bold text-foreground">{totalCount === 0 ? 0 : currentPage}</span> of{" "}
+                <span className="font-bold text-foreground">{totalCount === 0 ? 0 : totalPages}</span>
+              </div>
+
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-8 w-8 p-0"
+                onClick={() => setPageNumber(1)}
+                disabled={pageNumber <= 1 || isLoading || totalCount === 0}
+                title="First page"
+              >
+                <ChevronsLeft className="h-4 w-4" />
+                <span className="sr-only">First page</span>
+              </Button>
+
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-8 w-8 p-0"
+                onClick={() => setPageNumber((p) => Math.max(1, p - 1))}
+                disabled={pageNumber <= 1 || isLoading || totalCount === 0}
+                title="Previous page"
+              >
+                <ChevronLeft className="h-4 w-4" />
+                <span className="sr-only">Previous page</span>
+              </Button>
+
+              {totalCount > 0 && (
+                <div className="hidden sm:flex items-center gap-1">
+                  {getPageNumbers().map((p, idx) => {
+                    if (p === "...") {
+                      return (
+                        <span key={`ellipsis-${idx}`} className="px-1 text-xs text-muted-foreground select-none">
+                          ...
+                        </span>
+                      )
+                    }
+                    const pageNum = p as number
+                    const isSelected = pageNum === currentPage
+                    return (
+                      <Button
+                        key={pageNum}
+                        variant={isSelected ? "default" : "outline"}
+                        size="sm"
+                        disabled={isLoading}
+                        className={`h-8 min-w-[32px] px-2 text-xs font-medium transition-all ${
+                          isSelected
+                            ? "bg-indigo-600 hover:bg-indigo-700 text-white shadow-2xs font-semibold"
+                            : "hover:bg-muted"
+                        }`}
+                        onClick={() => setPageNumber(pageNum)}
+                      >
+                        {pageNum}
+                      </Button>
+                    )
+                  })}
+                </div>
+              )}
+
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-8 w-8 p-0"
+                onClick={() => setPageNumber((p) => Math.min(totalPages, p + 1))}
+                disabled={pageNumber >= totalPages || isLoading || totalCount === 0}
+                title="Next page"
+              >
+                <ChevronRight className="h-4 w-4" />
+                <span className="sr-only">Next page</span>
+              </Button>
+
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-8 w-8 p-0"
+                onClick={() => setPageNumber(totalPages)}
+                disabled={pageNumber >= totalPages || isLoading || totalCount === 0}
+                title="Last page"
+              >
+                <ChevronsRight className="h-4 w-4" />
+                <span className="sr-only">Last page</span>
+              </Button>
+            </div>
+          </div>
         </CardContent>
       </Card>
 

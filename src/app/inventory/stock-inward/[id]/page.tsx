@@ -285,6 +285,10 @@ export default function StockInwardDetailsPage() {
 
   const handleStatusChange = async (newStatus: string) => {
     if (!id || !order) return
+    if (newStatus === "Completed" && !allItemsVerified) {
+      toast.error(`Cannot complete inward: ${totalReceived}/${totalExpected} units scanned. Scan all expected quantities first.`)
+      return
+    }
     setStatusUpdating(true)
     try {
       await stockInwardApi.updateStatus(id, {
@@ -457,11 +461,16 @@ export default function StockInwardDetailsPage() {
           {!isCompleted && (
             <Button
               size="sm"
-              disabled={statusUpdating}
+              disabled={statusUpdating || !allItemsVerified}
               onClick={() => handleStatusChange("Completed")}
-              className={`h-9 font-mono text-xs text-white cursor-pointer shadow-xs font-semibold gap-1.5 ${allItemsVerified
-                ? "bg-emerald-600 hover:bg-emerald-500 ring-2 ring-emerald-500/30"
-                : "bg-emerald-700 hover:bg-emerald-600"
+              title={
+                !allItemsVerified
+                  ? `Scan all expected quantities before completing (${totalReceived}/${totalExpected} scanned)`
+                  : "Mark inward order as Completed"
+              }
+              className={`h-9 font-mono text-xs text-white shadow-xs font-semibold gap-1.5 ${allItemsVerified
+                ? "bg-emerald-600 hover:bg-emerald-500 ring-2 ring-emerald-500/30 cursor-pointer"
+                : "bg-emerald-700/50 opacity-50 cursor-not-allowed"
                 }`}
             >
               <CheckCircle2 className="h-3.5 w-3.5" />

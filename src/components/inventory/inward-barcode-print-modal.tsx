@@ -109,9 +109,7 @@ export function InwardBarcodePrintModal({
       for (let i = 1; i <= qty; i++) {
         const seq = String(i).padStart(3, "0")
         const baseBarcode = item.lotBarcode || (item as any).barcodeNumber || item.barcode || item.lotNumber
-        const unitBarcode = qty === 1 && baseBarcode
-          ? baseBarcode
-          : (baseBarcode ? `${baseBarcode}-${seq}` : `${cleanSku}-${cleanInwardNum}-${seq}`)
+        const unitBarcode = baseBarcode || `${cleanSku}-${cleanInwardNum}`
         const serialNumber = `SN-${cleanInwardNum}-${String(itemIdx + 1).padStart(2, "0")}${seq}`
 
         labels.push({
