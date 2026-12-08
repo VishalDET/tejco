@@ -151,9 +151,14 @@ export function ProformaFormDialog({ open, onOpenChange, proforma, onSave }: Pro
               const parsedVid = rawVid !== null && rawVid !== undefined && !isNaN(Number(rawVid)) ? Number(rawVid) : null
               return {
                 ...item,
+                id: String(item.proformaInvoiceItemId || item.id || Math.random()),
+                productId: String(item.productId || ""),
                 variantId: parsedVid !== null && parsedVid > 0 ? parsedVid : null,
-                unitPrice: item.rate ?? item.unitPrice ?? 0,
-                rate: item.rate ?? item.unitPrice ?? 0,
+                unitPrice: Number(item.rate ?? item.unitPrice ?? 0),
+                rate: Number(item.rate ?? item.unitPrice ?? 0),
+                discountPercentage: Number(item.discountPercentage || 0),
+                discountAmount: Number(item.discountAmount || 0),
+                total: Number(item.total || 0),
               }
             })
             const fullBilling = full.billingAddress || ""
@@ -164,6 +169,8 @@ export function ProformaFormDialog({ open, onOpenChange, proforma, onSave }: Pro
               ...full,
               id: String(full.proformaInvoiceId || full.proformaId || existingId),
               proformaId: full.proformaInvoiceId || full.proformaId || existingId,
+              proformaNumber: full.piNo || full.proformaNumber || prev.proformaNumber || "",
+              piNo: full.piNo || full.proformaNumber || prev.piNo || "",
               clientId: full.clientId ? String(full.clientId) : prev.clientId,
               clientName: full.billingName || full.clientName || prev.clientName,
               billingName: full.billingName || full.clientName || prev.billingName,
@@ -172,17 +179,19 @@ export function ProformaFormDialog({ open, onOpenChange, proforma, onSave }: Pro
               date: (full.piDate || full.date) ? String(full.piDate || full.date).split("T")[0] : prev.date,
               paymentType: full.paymentType || prev.paymentType || "Domestic",
               currencyType: full.currencyType || prev.currencyType || "INR",
-              paymentStatus: full.paymentStatus || (prev as any).paymentStatus || "Unpaid",
+              paymentStatus: full.paymentStatus || prev.paymentStatus || "Unpaid",
               deliveryTerms: full.deliveryTerms || prev.deliveryTerms || "",
               paymentTerms: full.paymentTerms || prev.paymentTerms || "",
+              notes: full.paymentTerms || full.notes || prev.notes || "",
               salesPersonId: full.salesPersonId ? String(full.salesPersonId) : prev.salesPersonId,
               salesPersonName: full.salesPersonName || prev.salesPersonName || "",
               doctorName: full.doctorName || prev.doctorName || "",
               doctorSpeciality: Array.isArray(full.doctorSpeciality)
                 ? full.doctorSpeciality.join(", ")
                 : (full.doctorSpeciality || prev.doctorSpeciality || ""),
-              clientGSTIN: full.clientGSTIN || full.gstinNo || prev.clientGSTIN || "",
+              clientGSTIN: full.clientGSTIN ?? full.gstinNo ?? prev.clientGSTIN ?? "",
               freight: Number(full.freight ?? prev.freight) || 0,
+              totalAmount: Number(full.totalAmount ?? prev.totalAmount) || 0,
               items: fullItems.length > 0 ? fullItems : prev.items,
             }))
           })

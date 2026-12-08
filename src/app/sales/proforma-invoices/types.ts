@@ -204,6 +204,7 @@ export function mapApiProforma(raw: ApiProforma): ProformaInvoice {
     notes: raw.paymentTerms || raw.subject || "",
     subject: raw.subject || raw.paymentTerms || "Proforma Invoice",
     paymentTerms: raw.paymentTerms || raw.subject || "",
+    paymentStatus: (raw as any).paymentStatus || "Unpaid",
     deliveryTerms: raw.deliveryTerms || raw.deliveryTime || "",
     clientMobileNo: raw.clientMobileNo || "",
     validityDays: validity,
