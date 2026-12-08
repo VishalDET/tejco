@@ -19,6 +19,7 @@ import {
 import { SalesDocumentStatus } from "@/app/sales/types"
 import { ProformaInvoice } from "@/app/sales/proforma-invoices/types"
 import { getGoogleDrivePreviewUrl } from "@/lib/utils"
+import { PaymentManagementCard } from "@/components/sales/payment-management-card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Label } from "@/components/ui/label"
@@ -921,6 +922,21 @@ export function ProformaDetailsView({ proforma: initialProforma }: ProformaDetai
                 )}
               </CardContent>
             </Card>
+
+            {/* Payment Management */}
+            <PaymentManagementCard
+              entityType="proforma"
+              entityId={proforma.proformaId || proforma.id}
+              defaultCurrency={proforma.currencyType || "INR"}
+              fallbackTotalAmount={proforma.totalAmount}
+              fallbackPaymentStatus={(proforma as any).paymentStatus || "Unpaid"}
+              onPaymentRecorded={(summary) => {
+                setProforma((prev: any) => ({
+                  ...prev,
+                  paymentStatus: summary.paymentStatus,
+                }))
+              }}
+            />
 
             {proforma.salesPersonName && (
               <Card className="shadow-md border-slate-200">

@@ -13,9 +13,10 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Loader2, Trash2, Receipt, Calculator } from "lucide-react"
 import { ClientSelector } from "@/components/sales/client-selector"
 import { ProductSelector } from "@/components/sales/product-selector"
-import { proformaApi, usersApi, serializeAddress, countryMasterApi, clientsApi, productsApi } from "@/lib/api"
+import { proformaApi, usersApi, serializeAddress, countryMasterApi, clientsApi, productsApi, accountsApi, RecordPaymentPayload } from "@/lib/api"
 import { toast } from "sonner"
 import { getGoogleDrivePreviewUrl } from "@/lib/utils"
+import { PaymentManagementCard } from "@/components/sales/payment-management-card"
 import { useAuth } from "@/hooks/use-auth"
 
 interface ProformaFormDialogProps {
@@ -31,6 +32,7 @@ export function ProformaFormDialog({ open, onOpenChange, proforma, onSave }: Pro
   const { user } = useAuth()
   const [form, setForm] = useState<Partial<ProformaInvoice>>({})
   const [isSaving, setIsSaving] = useState(false)
+  const [draftPayments, setDraftPayments] = useState<RecordPaymentPayload[]>([])
   const [users, setUsers] = useState<any[]>([])
   const [loadingUsers, setLoadingUsers] = useState(false)
   const [currencies, setCurrencies] = useState<string[]>(["USD", "EUR", "GBP"])
@@ -636,9 +638,10 @@ export function ProformaFormDialog({ open, onOpenChange, proforma, onSave }: Pro
         paymentTerms: form.paymentTerms || form.notes || form.subject || "",
         paymentType: form.paymentType || "Domestic",
         currencyType: form.currencyType || (form.paymentType === "Foreign" ? "USD" : "INR"),
+        paymentStatus: (form as any).paymentStatus || (proforma as any)?.paymentStatus || "Unpaid",
         salesPersonId: form.salesPersonId && !isNaN(Number(form.salesPersonId)) ? Number(form.salesPersonId) : 0,
         salesPersonName: form.salesPersonName || "",
-        salesPersonCell: form.salesPersonCell || "",
+        salesPersonCell: "",
         status: form.status || "Draft",
         linkedQuotationId: form.linkedQuotationId && !isNaN(Number(form.linkedQuotationId))
           ? Number(form.linkedQuotationId)
@@ -666,7 +669,17 @@ export function ProformaFormDialog({ open, onOpenChange, proforma, onSave }: Pro
         await proformaApi.update(String(existingId), payload)
         toast.success("Proforma invoice updated successfully")
       } else {
-        await proformaApi.create(payload)
+        const created: any = await proformaApi.create(payload)
+        const newId = created?.data?.proformaInvoiceId || created?.data?.proformaId || created?.data?.id || created?.proformaInvoiceId || created?.id
+        if (newId && draftPayments.length > 0) {
+          for (const p of draftPayments) {
+            try {
+              await accountsApi.recordProformaPayment(newId, p)
+            } catch (err) {
+              console.error("Failed to record initial proforma payment:", err)
+            }
+          }
+        }
         toast.success("Proforma invoice created successfully")
       }
 
@@ -771,6 +784,8 @@ export function ProformaFormDialog({ open, onOpenChange, proforma, onSave }: Pro
                   </SelectContent>
                 </Select>
               </div>
+
+
               <div className="space-y-2">
                 <Label>Currency Type</Label>
                 <Select value={form.currencyType || "INR"} disabled>
@@ -824,12 +839,22 @@ export function ProformaFormDialog({ open, onOpenChange, proforma, onSave }: Pro
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label>Sales Person Cell</Label>
-                <Input value={form.salesPersonCell || ""} onChange={(e) => set("salesPersonCell", e.target.value)} placeholder="+91-xxxxxxxxxx" />
-              </div>
-              <div className="space-y-2">
                 <Label>Delivery Terms</Label>
                 <Input value={form.deliveryTerms || form.deliveryTime || ""} onChange={(e) => set("deliveryTerms", e.target.value)} placeholder="e.g. 10-15 Working Days" />
+              </div>
+              <div className="space-y-2">
+                <Label>Payment Status</Label>
+                <Select
+                  value={(form as any).paymentStatus || "Unpaid"}
+                  onValueChange={(val) => set("paymentStatus" as any, val || "Unpaid")}
+                >
+                  <SelectTrigger className="border-slate-200"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Unpaid">Unpaid</SelectItem>
+                    <SelectItem value="Partially Paid">Partially Paid</SelectItem>
+                    <SelectItem value="Paid">Paid</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
             </div>
 
@@ -1142,6 +1167,20 @@ export function ProformaFormDialog({ open, onOpenChange, proforma, onSave }: Pro
                 onChange={(e) => set("paymentTerms", e.target.value)}
               />
             </div>
+
+            {((form as any).paymentStatus === "Partially Paid" || (form as any).paymentStatus === "Paid") && (
+              <div className="pt-4">
+                <PaymentManagementCard
+                  entityType="proforma"
+                  entityId={proforma?.proformaId || (proforma?.id && proforma.id !== "0" ? proforma.id : undefined)}
+                  defaultCurrency={form.currencyType || "INR"}
+                  fallbackTotalAmount={form.totalAmount || 0}
+                  fallbackPaymentStatus={(form as any).paymentStatus || (proforma as any)?.paymentStatus || "Unpaid"}
+                  onPaymentRecorded={(summary) => set("paymentStatus" as any, summary.paymentStatus)}
+                  onDraftPaymentsChange={setDraftPayments}
+                />
+              </div>
+            )}
           </div>
         </div>
 

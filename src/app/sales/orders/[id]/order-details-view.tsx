@@ -36,6 +36,7 @@ import {
 import { OrderFormDialog } from "@/app/sales/orders/order-form-dialog"
 import { PrintLayout, executePrint } from "@/components/common/print"
 import { useAuth } from "@/hooks/use-auth"
+import { PaymentManagementCard } from "@/components/sales/payment-management-card"
 import * as XLSX from "xlsx"
 import { toast } from "sonner"
 
@@ -598,22 +599,20 @@ export function OrderDetailsView({ order: initialOrder }: OrderDetailsViewProps)
               </CardContent>
             </Card>
 
-            {/* Payment Info */}
-            <Card className={order.paymentStatus === "Paid" ? "border-emerald-200 bg-emerald-50/10 shadow-sm" : "border-amber-200 bg-amber-50/10 shadow-sm"}>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm flex items-center justify-between font-bold">
-                  Payment Status
-                  <Badge variant={order.paymentStatus === "Paid" ? "default" : "secondary"} className={order.paymentStatus === "Paid" ? "bg-emerald-500 text-white" : ""}>
-                    {order.paymentStatus}
-                  </Badge>
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-xs text-muted-foreground">
-                  Remaining: {getCurrencySymbol(order.currencyType)}{order.paymentStatus === "Paid" ? "0" : order.totalAmount.toLocaleString()}
-                </div>
-              </CardContent>
-            </Card>
+            {/* Payment Management */}
+            <PaymentManagementCard
+              entityType="order"
+              entityId={order.orderId || order.id}
+              defaultCurrency={order.currencyType || "INR"}
+              fallbackTotalAmount={order.totalAmount}
+              fallbackPaymentStatus={order.paymentStatus}
+              onPaymentRecorded={(summary) => {
+                setOrder((prev) => ({
+                  ...prev,
+                  paymentStatus: summary.paymentStatus as any,
+                }))
+              }}
+            />
           </div>
         </div>
       </div>

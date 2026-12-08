@@ -2191,6 +2191,123 @@ export const accountsApi = {
       data: any
     }>(`/api/Accounts/SalesOrder/${orderId}/CommercialAdjust`, data)
   },
+
+  /** GET /api/Accounts/PaymentOptions */
+  getPaymentOptions: async () => {
+    return apiClient.get<{
+      statusCode: number
+      success: boolean
+      message: string
+      data: {
+        paymentModes: string[]
+        paymentStatuses: string[]
+        currencies: string[]
+      }
+    }>("/api/Accounts/PaymentOptions")
+  },
+
+  /** GET /api/Accounts/ProformaInvoice/{proformaInvoiceId}/Payments */
+  getProformaPayments: async (proformaInvoiceId: number | string) => {
+    return apiClient.get<{
+      statusCode: number
+      success: boolean
+      message: string
+      data: PaymentSummaryData
+    }>(`/api/Accounts/ProformaInvoice/${proformaInvoiceId}/Payments`)
+  },
+
+  /** POST /api/Accounts/ProformaInvoice/{proformaInvoiceId}/Payments */
+  recordProformaPayment: async (proformaInvoiceId: number | string, data: RecordPaymentPayload) => {
+    return apiClient.post<{
+      statusCode: number
+      success: boolean
+      message: string
+      data: any
+    }>(`/api/Accounts/ProformaInvoice/${proformaInvoiceId}/Payments`, data)
+  },
+
+  /** GET /api/Accounts/SalesOrder/{orderId}/Payments */
+  getSalesOrderPayments: async (orderId: number | string) => {
+    return apiClient.get<{
+      statusCode: number
+      success: boolean
+      message: string
+      data: PaymentSummaryData
+    }>(`/api/Accounts/SalesOrder/${orderId}/Payments`)
+  },
+
+  /** POST /api/Accounts/SalesOrder/{orderId}/Payments */
+  recordSalesOrderPayment: async (orderId: number | string, data: RecordPaymentPayload) => {
+    return apiClient.post<{
+      statusCode: number
+      success: boolean
+      message: string
+      data: any
+    }>(`/api/Accounts/SalesOrder/${orderId}/Payments`, data)
+  },
+
+  /** GET /api/Accounts/OutstandingPayments */
+  getOutstandingPayments: async (params?: {
+    pageNumber?: number
+    pageSize?: number
+    searchTerm?: string
+    clientId?: number | string
+  }) => {
+    const query = new URLSearchParams()
+    if (params?.pageNumber) query.append("pageNumber", String(params.pageNumber))
+    if (params?.pageSize) query.append("pageSize", String(params.pageSize))
+    if (params?.searchTerm) query.append("searchTerm", params.searchTerm)
+    if (params?.clientId) query.append("clientId", String(params.clientId))
+    const qStr = query.toString() ? `?${query.toString()}` : ""
+    return apiClient.get<{
+      statusCode: number
+      success: boolean
+      message: string
+      data: PaymentSummaryData[]
+      totalCount?: number
+    }>(`/api/Accounts/OutstandingPayments${qStr}`)
+  },
+}
+
+export interface PaymentRecord {
+  paymentId: number
+  orderId?: number | null
+  proformaInvoiceId?: number | null
+  invoiceNumber?: string | null
+  paymentMode: string
+  receivedAmount: number
+  receiptDate: string
+  currency: string
+  paymentStatus: string
+  referenceNumber?: string | null
+  remarks?: string | null
+  recordedBy?: number
+  createdAt?: string
+}
+
+export interface PaymentSummaryData {
+  orderId?: number | null
+  orderNumber?: string
+  proformaInvoiceId?: number | null
+  piNo?: string
+  invoiceNumber?: string | null
+  clientId?: number
+  clientName?: string
+  currency: string
+  totalAmount: number
+  totalReceived: number
+  outstandingBalance: number
+  paymentStatus: string
+  payments: PaymentRecord[]
+}
+
+export interface RecordPaymentPayload {
+  paymentMode: string
+  receivedAmount: number
+  receiptDate?: string
+  currency?: string
+  referenceNumber?: string
+  remarks?: string
 }
 
 // ---------------------------------------------------------------------------

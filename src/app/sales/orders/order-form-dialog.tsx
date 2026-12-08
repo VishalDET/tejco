@@ -12,10 +12,11 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Loader2, Plus, Trash2, ShoppingCart, Calculator } from "lucide-react"
 import { ClientSelector } from "@/components/sales/client-selector"
 import { ProductSelector } from "@/components/sales/product-selector"
-import { salesOrderApi, countryMasterApi, clientsApi, serializeAddress, usersApi, proformaApi } from "@/lib/api"
+import { salesOrderApi, countryMasterApi, clientsApi, serializeAddress, usersApi, proformaApi, accountsApi, RecordPaymentPayload } from "@/lib/api"
 import { apiClient } from "@/lib/api-client"
 import { toast } from "sonner"
 import { getGoogleDrivePreviewUrl } from "@/lib/utils"
+import { PaymentManagementCard } from "@/components/sales/payment-management-card"
 import { useAuth } from "@/hooks/use-auth"
 
 interface OrderFormDialogProps {
@@ -33,6 +34,7 @@ export function OrderFormDialog({ open, onOpenChange, order, onSave, defaultPaym
   const { user } = useAuth()
   const [form, setForm] = useState<Partial<Order>>({})
   const [isSaving, setIsSaving] = useState(false)
+  const [draftPayments, setDraftPayments] = useState<RecordPaymentPayload[]>([])
   const [currencies, setCurrencies] = useState<string[]>(["USD", "EUR", "GBP"])
   const [users, setUsers] = useState<any[]>([])
   const [loadingUsers, setLoadingUsers] = useState(false)
@@ -472,7 +474,17 @@ export function OrderFormDialog({ open, onOpenChange, order, onSave, defaultPaym
         await salesOrderApi.update(String(existingOrderId), payload)
         toast.success("Sales Order updated successfully")
       } else {
-        await salesOrderApi.create(payload)
+        const created: any = await salesOrderApi.create(payload)
+        const newOrderId = created?.data?.orderId || created?.data?.id || created?.orderId || created?.id
+        if (newOrderId && draftPayments.length > 0) {
+          for (const p of draftPayments) {
+            try {
+              await accountsApi.recordSalesOrderPayment(newOrderId, p)
+            } catch (err) {
+              console.error("Failed to record initial order payment:", err)
+            }
+          }
+        }
         toast.success("Sales Order created successfully")
       }
 
@@ -1021,6 +1033,18 @@ export function OrderFormDialog({ open, onOpenChange, order, onSave, defaultPaym
                 value={form.notes}
                 onChange={(e) => set("notes", e.target.value)}
                 className="border-slate-200"
+              />
+            </div>
+
+            <div className="pt-4">
+              <PaymentManagementCard
+                entityType="order"
+                entityId={order?.orderId || (order?.id && order.id !== "0" ? order.id : undefined)}
+                defaultCurrency={form.currencyType || "INR"}
+                fallbackTotalAmount={form.totalAmount || 0}
+                fallbackPaymentStatus={form.paymentStatus || "Unpaid"}
+                onPaymentRecorded={(summary) => set("paymentStatus", summary.paymentStatus as any)}
+                onDraftPaymentsChange={setDraftPayments}
               />
             </div>
           </div>
