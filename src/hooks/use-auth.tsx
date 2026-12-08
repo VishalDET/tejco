@@ -177,6 +177,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             }
             if (isWarehousePerson) {
                 const reqList = Array.isArray(required) ? required : [required]
+                const isReturnsView = reqList.some((r) => {
+                    const lower = r.toLowerCase()
+                    return lower === "goodsreturn.view" || lower === "returns.view"
+                })
+                if (isReturnsView) return true
+
                 const isBlockedSalesWrite = reqList.some((r) => {
                     const lower = r.toLowerCase()
                     const isSalesModule =

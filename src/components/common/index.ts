@@ -1,3 +1,5 @@
 export { SearchableDropdown } from "./searchable-dropdown"
 export type { SearchableOption, SearchableDropdownProps } from "./searchable-dropdown"
+export { DataTable } from "./data-table"
+export type { DataTableProps, DataTableColumnMeta, ServerPaginationProps } from "./data-table"
 export * from "./print"

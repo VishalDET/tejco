@@ -12,6 +12,7 @@ import {
     ChevronRight,
     RotateCcw,
     Globe,
+    History,
 } from "lucide-react"
 
 import { useAuth } from "@/hooks/use-auth"
@@ -153,6 +154,12 @@ const data: { navMain: NavItem[] } = {
                 { title: "Users & Employees", url: "/system/users", permission: ["Users.View", "System.Users.View"] },
                 { title: "Roles & Permissions", url: "/system/roles", permission: ["Roles.View", "System.Roles.View"] },
             ],
+        },
+        {
+            title: "Audit Logs",
+            url: "/logs",
+            icon: History,
+            superAdminOnly: true,
         },
     ],
 }

@@ -226,7 +226,7 @@ function ProductVariantsExpandedRow({
     row,
     warehousesMap,
     onNavigate,
-    viewMode = "cards",
+    viewMode = "table",
     onViewModeChange,
 }: {
     row: any
@@ -239,7 +239,7 @@ function ProductVariantsExpandedRow({
     const product = row.original
     const variants: any[] = product.rawVariants || []
     const [copiedKey, setCopiedKey] = React.useState<string | null>(null)
-    const [localViewMode, setLocalViewMode] = React.useState<"cards" | "table">("cards")
+    const [localViewMode, setLocalViewMode] = React.useState<"cards" | "table">("table")
     const [previewImage, setPreviewImage] = React.useState<{ url: string; title: string } | null>(null)
     const [barcodeModal, setBarcodeModal] = React.useState<{ code: string; name: string; sku: string } | null>(null)
     const [codeDisplayType, setCodeDisplayType] = React.useState<"barcode" | "qr">("barcode")
@@ -472,114 +472,114 @@ function ProductVariantsExpandedRow({
                                 <TableHead className="text-right w-[100px] text-xs font-semibold">Action</TableHead>
                             </TableRow>
                         </TableHeader>
-                            <TableBody>
-                                {variants.map((v, index) => {
-                                    const fullSku = `${product.sku || ""}${v.skuSuffix || ""}`
-                                    const qty = Number(v.currentQuantity) || 0
-                                    const reorder = Number(v.reorderLevel) || 0
-                                    const health = getStockHealth(qty, reorder)
-                                    const HealthIcon = health.icon
-                                    const imageUrl = getGoogleDrivePreviewUrl(v.variantImage)
+                        <TableBody>
+                            {variants.map((v, index) => {
+                                const fullSku = `${product.sku || ""}${v.skuSuffix || ""}`
+                                const qty = Number(v.currentQuantity) || 0
+                                const reorder = Number(v.reorderLevel) || 0
+                                const health = getStockHealth(qty, reorder)
+                                const HealthIcon = health.icon
+                                const imageUrl = getGoogleDrivePreviewUrl(v.variantImage)
 
-                                    return (
-                                        <TableRow key={v.variantId || index} className="hover:bg-muted/30 transition-colors">
-                                            {/* Image */}
-                                            <TableCell className="text-center py-3">
-                                                <div
-                                                    className="h-10 w-10 mx-auto rounded-lg border bg-muted/30 overflow-hidden flex items-center justify-center shrink-0 relative group/img cursor-pointer"
-                                                    onClick={() => imageUrl && setPreviewImage({ url: imageUrl, title: v.variantName })}
-                                                    title={imageUrl ? "Click to enlarge" : undefined}
-                                                >
-                                                    {imageUrl ? (
-                                                        <>
-                                                            <img
-                                                                src={imageUrl}
-                                                                alt={v.variantName}
-                                                                className="h-full w-full object-cover transition-transform duration-200 group-hover/img:scale-105"
-                                                                referrerPolicy="no-referrer"
-                                                            />
-                                                            <div className="absolute inset-0 bg-black/20 opacity-0 group-hover/img:opacity-100 transition-opacity flex items-center justify-center text-white">
-                                                                <Maximize2 className="h-3 w-3" />
-                                                            </div>
-                                                        </>
-                                                    ) : (
-                                                        <Package className="h-4 w-4 text-muted-foreground/60" />
-                                                    )}
-                                                </div>
-                                            </TableCell>
-
-                                            {/* Variation */}
-                                            <TableCell className="py-3">
-                                                <div className="flex flex-col gap-1">
-                                                    <div className="flex items-center gap-2">
-                                                        <span className="font-semibold text-sm text-foreground">{v.variantName}</span>
-                                                        <Badge
-                                                            variant={v.status ? "default" : "secondary"}
-                                                            className={`text-[10px] px-1.5 py-0 h-4.5 font-semibold ${v.status ? "bg-emerald-600 hover:bg-emerald-600 text-white" : ""}`}
-                                                        >
-                                                            {v.status ? "Active" : "Inactive"}
-                                                        </Badge>
-                                                    </div>
-                                                    <div className="flex items-center gap-1.5">
-                                                        <span className="text-xs font-mono text-muted-foreground">{fullSku}</span>
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => handleCopy(fullSku, `tbl-sku-${v.variantId}`, "SKU")}
-                                                            className="text-muted-foreground hover:text-foreground transition-colors p-0.5 cursor-pointer"
-                                                            title="Copy SKU"
-                                                        >
-                                                            {copiedKey === `tbl-sku-${v.variantId}` ? (
-                                                                <Check className="h-3 w-3 text-emerald-600" />
-                                                            ) : (
-                                                                <Copy className="h-3 w-3" />
-                                                            )}
-                                                        </button>
-                                                    </div>
-                                                </div>
-                                            </TableCell>
-
-                                            {/* Size */}
-                                            <TableCell className="py-3">
-                                                {(v.size || v.Size) ? (
-                                                    <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-muted text-xs font-semibold text-foreground">
-                                                        {v.size || v.Size}
-                                                    </span>
-                                                ) : (
-                                                    <span className="text-muted-foreground text-xs">—</span>
-                                                )}
-                                            </TableCell>
-
-                                            {/* Stock */}
-                                            <TableCell className="py-3">
-                                                <div className="flex flex-col gap-1.5">
-                                                    <div className="flex items-center gap-2">
-                                                        <span className="font-bold text-sm text-foreground">
-                                                            {qty} <span className="text-xs font-normal text-muted-foreground">units</span>
-                                                        </span>
-                                                        <Badge variant="outline" className={`text-[10px] px-2 py-0.5 h-5 font-semibold ${health.badgeClass}`}>
-                                                            <HealthIcon className="h-3 w-3 mr-1 inline" />
-                                                            {health.label}
-                                                        </Badge>
-                                                    </div>
-                                                    <div className="w-28 bg-muted rounded-full h-1.5 overflow-hidden">
-                                                        <div
-                                                            className={`h-full ${health.barColor} transition-all duration-300`}
-                                                            style={{
-                                                                width: `${Math.min(100, Math.max(8, reorder > 0 ? (qty / (reorder * 2)) * 100 : (qty > 0 ? 100 : 0)))}%`
-                                                            }}
+                                return (
+                                    <TableRow key={v.variantId || index} className="hover:bg-muted/30 transition-colors">
+                                        {/* Image */}
+                                        <TableCell className="text-center py-3">
+                                            <div
+                                                className="h-10 w-10 mx-auto rounded-lg border bg-muted/30 overflow-hidden flex items-center justify-center shrink-0 relative group/img cursor-pointer"
+                                                onClick={() => imageUrl && setPreviewImage({ url: imageUrl, title: v.variantName })}
+                                                title={imageUrl ? "Click to enlarge" : undefined}
+                                            >
+                                                {imageUrl ? (
+                                                    <>
+                                                        <img
+                                                            src={imageUrl}
+                                                            alt={v.variantName}
+                                                            className="h-full w-full object-cover transition-transform duration-200 group-hover/img:scale-105"
+                                                            referrerPolicy="no-referrer"
                                                         />
-                                                    </div>
-                                                </div>
-                                            </TableCell>
+                                                        <div className="absolute inset-0 bg-black/20 opacity-0 group-hover/img:opacity-100 transition-opacity flex items-center justify-center text-white">
+                                                            <Maximize2 className="h-3 w-3" />
+                                                        </div>
+                                                    </>
+                                                ) : (
+                                                    <Package className="h-4 w-4 text-muted-foreground/60" />
+                                                )}
+                                            </div>
+                                        </TableCell>
 
-                                            {/* Threshold */}
-                                            <TableCell className="py-3">
-                                                <div className="flex flex-col gap-1">
-                                                    <div className="flex items-center gap-2">
-                                                        <span className="font-semibold text-sm text-foreground">
-                                                            {reorder} <span className="text-xs font-normal text-muted-foreground">units</span>
-                                                        </span>
-                                                        {/* {qty <= reorder && (
+                                        {/* Variation */}
+                                        <TableCell className="py-3">
+                                            <div className="flex flex-col gap-1">
+                                                <div className="flex items-center gap-2">
+                                                    <span className="font-semibold text-sm text-foreground">{v.variantName}</span>
+                                                    <Badge
+                                                        variant={v.status ? "default" : "secondary"}
+                                                        className={`text-[10px] px-1.5 py-0 h-4.5 font-semibold ${v.status ? "bg-emerald-600 hover:bg-emerald-600 text-white" : ""}`}
+                                                    >
+                                                        {v.status ? "Active" : "Inactive"}
+                                                    </Badge>
+                                                </div>
+                                                <div className="flex items-center gap-1.5">
+                                                    <span className="text-xs font-mono text-muted-foreground">{fullSku}</span>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => handleCopy(fullSku, `tbl-sku-${v.variantId}`, "SKU")}
+                                                        className="text-muted-foreground hover:text-foreground transition-colors p-0.5 cursor-pointer"
+                                                        title="Copy SKU"
+                                                    >
+                                                        {copiedKey === `tbl-sku-${v.variantId}` ? (
+                                                            <Check className="h-3 w-3 text-emerald-600" />
+                                                        ) : (
+                                                            <Copy className="h-3 w-3" />
+                                                        )}
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </TableCell>
+
+                                        {/* Size */}
+                                        <TableCell className="py-3">
+                                            {(v.size || v.Size) ? (
+                                                <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-muted text-xs font-semibold text-foreground">
+                                                    {v.size || v.Size}
+                                                </span>
+                                            ) : (
+                                                <span className="text-muted-foreground text-xs">—</span>
+                                            )}
+                                        </TableCell>
+
+                                        {/* Stock */}
+                                        <TableCell className="py-3">
+                                            <div className="flex flex-col gap-1.5">
+                                                <div className="flex items-center gap-2">
+                                                    <span className="font-bold text-sm text-foreground">
+                                                        {qty} <span className="text-xs font-normal text-muted-foreground">units</span>
+                                                    </span>
+                                                    <Badge variant="outline" className={`text-[10px] px-2 py-0.5 h-5 font-semibold ${health.badgeClass}`}>
+                                                        <HealthIcon className="h-3 w-3 mr-1 inline" />
+                                                        {health.label}
+                                                    </Badge>
+                                                </div>
+                                                <div className="w-28 bg-muted rounded-full h-1.5 overflow-hidden">
+                                                    <div
+                                                        className={`h-full ${health.barColor} transition-all duration-300`}
+                                                        style={{
+                                                            width: `${Math.min(100, Math.max(8, reorder > 0 ? (qty / (reorder * 2)) * 100 : (qty > 0 ? 100 : 0)))}%`
+                                                        }}
+                                                    />
+                                                </div>
+                                            </div>
+                                        </TableCell>
+
+                                        {/* Threshold */}
+                                        <TableCell className="py-3">
+                                            <div className="flex flex-col gap-1">
+                                                <div className="flex items-center gap-2">
+                                                    <span className="font-semibold text-sm text-foreground">
+                                                        {reorder} <span className="text-xs font-normal text-muted-foreground">units</span>
+                                                    </span>
+                                                    {/* {qty <= reorder && (
                                                             <Badge
                                                                 variant="outline"
                                                                 className={`text-[10px] px-1.5 py-0 h-4.5 font-semibold ${qty <= 0
@@ -590,55 +590,55 @@ function ProductVariantsExpandedRow({
                                                                 {qty <= 0 ? "" : ""}
                                                             </Badge>
                                                         )} */}
-                                                    </div>
                                                 </div>
-                                            </TableCell>
+                                            </div>
+                                        </TableCell>
 
-                                            {/* Racks */}
-                                            <TableCell className="py-3">
-                                                <div className="flex flex-col gap-1">
-                                                    <div className="flex items-center gap-1.5 font-medium text-foreground text-sm">
-                                                        <MapPin className="h-3.5 w-3.5 text-indigo-500 shrink-0" />
-                                                        <span>{v.rackLocation ? `Rack: ${v.rackLocation}` : "Rack unassigned"}</span>
-                                                    </div>
-                                                    <div className="flex items-center gap-1.5 text-muted-foreground text-xs">
-                                                        <Warehouse className="h-3 w-3 shrink-0" />
-                                                        <span className="truncate max-w-[150px]">{warehousesMap[v.warehouseId] || "Main Store"}</span>
-                                                    </div>
+                                        {/* Racks */}
+                                        <TableCell className="py-3">
+                                            <div className="flex flex-col gap-1">
+                                                <div className="flex items-center gap-1.5 font-medium text-foreground text-sm">
+                                                    <MapPin className="h-3.5 w-3.5 text-indigo-500 shrink-0" />
+                                                    <span>{v.rackLocation ? `Rack: ${v.rackLocation}` : "Rack unassigned"}</span>
                                                 </div>
-                                            </TableCell>
+                                                <div className="flex items-center gap-1.5 text-muted-foreground text-xs">
+                                                    <Warehouse className="h-3 w-3 shrink-0" />
+                                                    <span className="truncate max-w-[150px]">{warehousesMap[v.warehouseId] || "Main Store"}</span>
+                                                </div>
+                                            </div>
+                                        </TableCell>
 
-                                            {/* Quick Action */}
-                                            <TableCell className="text-right py-3">
-                                                {(qty <= reorder || qty === 0) ? (
-                                                    <Button
-                                                        size="sm"
-                                                        variant="outline"
-                                                        className="h-7.5 text-xs px-2.5 gap-1.5 text-amber-700 dark:text-amber-300 border-amber-300 dark:border-amber-700 hover:bg-amber-50 dark:hover:bg-amber-950/40 font-medium"
-                                                        onClick={() => onNavigate(`/purchase/create?restock=${product.id}`)}
-                                                        title="Create Purchase Order for this item"
-                                                    >
-                                                        <ShoppingCart className="h-3.5 w-3.5" />
-                                                        Restock
-                                                    </Button>
-                                                ) : (
-                                                    <Button
-                                                        size="sm"
-                                                        variant="ghost"
-                                                        className="h-7.5 text-xs px-2.5 gap-1 text-muted-foreground hover:text-foreground"
-                                                        onClick={() => onNavigate(`/inventory/products/view/${product.id}`)}
-                                                        title="View product details"
-                                                    >
-                                                        <Eye className="h-3.5 w-3.5" />
-                                                        Details
-                                                    </Button>
-                                                )}
-                                            </TableCell>
-                                        </TableRow>
-                                    )
-                                })}
-                            </TableBody>
-                        </Table>
+                                        {/* Quick Action */}
+                                        <TableCell className="text-right py-3">
+                                            {(qty <= reorder || qty === 0) ? (
+                                                <Button
+                                                    size="sm"
+                                                    variant="outline"
+                                                    className="h-7.5 text-xs px-2.5 gap-1.5 text-amber-700 dark:text-amber-300 border-amber-300 dark:border-amber-700 hover:bg-amber-50 dark:hover:bg-amber-950/40 font-medium"
+                                                    onClick={() => onNavigate(`/purchase/create?restock=${product.id}`)}
+                                                    title="Create Purchase Order for this item"
+                                                >
+                                                    <ShoppingCart className="h-3.5 w-3.5" />
+                                                    Restock
+                                                </Button>
+                                            ) : (
+                                                <Button
+                                                    size="sm"
+                                                    variant="ghost"
+                                                    className="h-7.5 text-xs px-2.5 gap-1 text-muted-foreground hover:text-foreground"
+                                                    onClick={() => onNavigate(`/inventory/products/view/${product.id}`)}
+                                                    title="View product details"
+                                                >
+                                                    <Eye className="h-3.5 w-3.5" />
+                                                    Details
+                                                </Button>
+                                            )}
+                                        </TableCell>
+                                    </TableRow>
+                                )
+                            })}
+                        </TableBody>
+                    </Table>
                 </div>
             )}
 
@@ -671,22 +671,20 @@ function ProductVariantsExpandedRow({
                                 <button
                                     type="button"
                                     onClick={() => setCodeDisplayType("barcode")}
-                                    className={`px-2.5 py-1 rounded-md transition-colors ${
-                                        codeDisplayType === "barcode"
-                                            ? "bg-background shadow-xs text-foreground font-semibold"
-                                            : "text-muted-foreground hover:text-foreground"
-                                    }`}
+                                    className={`px-2.5 py-1 rounded-md transition-colors ${codeDisplayType === "barcode"
+                                        ? "bg-background shadow-xs text-foreground font-semibold"
+                                        : "text-muted-foreground hover:text-foreground"
+                                        }`}
                                 >
                                     Barcode
                                 </button>
                                 <button
                                     type="button"
                                     onClick={() => setCodeDisplayType("qr")}
-                                    className={`px-2.5 py-1 rounded-md transition-colors ${
-                                        codeDisplayType === "qr"
-                                            ? "bg-background shadow-xs text-foreground font-semibold"
-                                            : "text-muted-foreground hover:text-foreground"
-                                    }`}
+                                    className={`px-2.5 py-1 rounded-md transition-colors ${codeDisplayType === "qr"
+                                        ? "bg-background shadow-xs text-foreground font-semibold"
+                                        : "text-muted-foreground hover:text-foreground"
+                                        }`}
                                 >
                                     QR Code
                                 </button>
@@ -765,9 +763,9 @@ export default function ProductListPage() {
     const [expanded, setExpanded] = React.useState<ExpandedState>(true)
     const [variantViewMode, setVariantViewMode] = React.useState<"cards" | "table">(() => {
         try {
-            return (localStorage.getItem("products_variant_view_mode") as "cards" | "table") || "cards"
+            return (localStorage.getItem("products_variant_view_mode") as "cards" | "table") || "table"
         } catch {
-            return "cards"
+            return "table"
         }
     })
 
@@ -948,6 +946,17 @@ export default function ProductListPage() {
             },
         },
         {
+            id: "serialNumber",
+            header: () => <span className="text-xs font-semibold">Sr. No.</span>,
+            cell: ({ row }) => (
+                <span className="font-mono text-xs text-muted-foreground">
+                    {pageIndex * pageSize + row.index + 1}
+                </span>
+            ),
+            enableSorting: false,
+            enableHiding: false,
+        },
+        {
             accessorKey: "name",
             header: ({ column }) => {
                 return (
@@ -1086,7 +1095,7 @@ export default function ProductListPage() {
             enableHiding: false,
             cell: ({ row }) => <ActionsCell row={row} onNavigate={navigate} />,
         },
-    ], [navigate, categoriesMap, isSalesPerson])
+    ], [navigate, categoriesMap, isSalesPerson, pageIndex, pageSize])
 
     // Table — pagination is handled server-side; we pass manualPagination
     const tablePagination: PaginationState = { pageIndex, pageSize }
@@ -1197,7 +1206,7 @@ export default function ProductListPage() {
                         isLoading={isLoading}
                     />
 
-                    <StatCard
+                    {/* <StatCard
                         title="Linked Variations"
                         value={totalVariationsCount.toLocaleString()}
                         suffix="options"
@@ -1211,9 +1220,9 @@ export default function ProductListPage() {
                                 : "Configured options"
                         }
                         isLoading={isLoading}
-                    />
+                    /> */}
 
-                    <StatCard
+                    {/* <StatCard
                         title="Available Stock"
                         value={totalInventoryUnits.toLocaleString()}
                         suffix="units"
@@ -1223,7 +1232,7 @@ export default function ProductListPage() {
                         badge="Warehouses"
                         description="Live physical quantity"
                         isLoading={isLoading}
-                    />
+                    /> */}
 
                     <StatCard
                         title="Stock Alerts"

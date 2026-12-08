@@ -57,6 +57,7 @@ export interface CreateStockInwardItemDto {
   lotNumber: string
   purchasePrice: number
   expiryDate: string
+  manufacturingDate?: string | null
 }
 
 export interface CreateStockInwardScanDto {
@@ -148,6 +149,7 @@ export interface VariantActiveLot {
   reservedQuantity?: number
   availableQuantity?: number
   expiryDate?: string
+  manufacturingDate?: string | null
   inwardDate?: string
   status?: string
 }

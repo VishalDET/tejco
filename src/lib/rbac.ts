@@ -120,6 +120,9 @@ export const Permissions = {
   GOODS_RETURN_CREATE: "GoodsReturn.Create",
   GOODS_RETURN_EDIT: "GoodsReturn.Edit",
   GOODS_RETURN_DELETE: "GoodsReturn.Delete",
+  RETURNS_VIEW: "Returns.View",
+  RETURNS_CREATE: "Returns.Create",
+  RETURNS_EDIT: "Returns.Edit",
   RETURNS_APPROVE: "Returns.Approve",
 
   // Invoicing & Commercial
@@ -355,8 +358,22 @@ const PERMISSION_EQUIVALENTS: Record<string, string[]> = {
     "goodsreturn.edit",
     "goodsreturn.delete",
     "creditnotes.view",
+    "returns.view",
+    "returns.create",
+    "returns.edit",
     "returns.approve",
   ],
+  "returns.view": [
+    "returns.view",
+    "goodsreturn.view",
+    "returns.create",
+    "returns.edit",
+    "returns.approve",
+    "goodsreturn.create",
+    "goodsreturn.edit",
+  ],
+  "returns.create": ["returns.create", "goodsreturn.create"],
+  "returns.edit": ["returns.edit", "goodsreturn.edit"],
   "returns.approve": [
     "returns.approve",
     "goodsreturn.edit",

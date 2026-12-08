@@ -88,6 +88,7 @@ import EditCategoryPage from "@/app/system/masters/categories/[id]/edit/page"
 
 import MasterUsersPage from "@/app/system/masters/users/page"
 import AddMasterUserPage from "@/app/system/masters/users/add/page"
+import LogsPage from "@/app/logs/page"
 import EditMasterUserPage from "@/app/system/masters/users/[id]/edit/page"
 
 import CountriesPage from "@/app/system/masters/countries/page"
@@ -175,6 +176,7 @@ export const router = createBrowserRouter([
       { path: "system/users/add", element: <ProtectedRoute permission={["Users.Create", "Users.View", "System.Users.View"]}><AddUserPage /></ProtectedRoute> },
       { path: "system/users/:id/edit", element: <ProtectedRoute permission={["Users.Edit", "Users.View", "System.Users.View"]}><EditUserPage /></ProtectedRoute> },
       { path: "system/roles", element: <ProtectedRoute permission={["Roles.View", "System.Roles.View"]}><RolesPage /></ProtectedRoute> },
+      { path: "logs", element: <ProtectedRoute superAdminOnly><LogsPage /></ProtectedRoute> },
 
       // Masters
       {

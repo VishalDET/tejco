@@ -404,7 +404,6 @@ export default function EditProductPage() {
                                                 id="sku"
                                                 value={sku}
                                                 onChange={(e) => setSku(e.target.value)}
-                                                required
                                             />
                                         </div>
                                     </div>

@@ -415,7 +415,7 @@ export default function InventoryUnitsPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Button
+          {/* <Button
             variant="outline"
             size="sm"
             onClick={() => {
@@ -426,9 +426,9 @@ export default function InventoryUnitsPage() {
           >
             <ScanBarcode className="h-4 w-4" />
             <span>{isScannerOpen ? "Close Scanner" : "Barcode Scanner"}</span>
-          </Button>
+          </Button> */}
 
-          <Button
+          {/* <Button
             variant="outline"
             size="sm"
             onClick={handlePrintAllLots}
@@ -437,7 +437,7 @@ export default function InventoryUnitsPage() {
           >
             <Printer className="h-4 w-4" />
             <span>Print Lot Labels</span>
-          </Button>
+          </Button> */}
 
           <Button
             variant="outline"
@@ -493,7 +493,7 @@ export default function InventoryUnitsPage() {
         </Card>
       )}
 
-      {/* Summary KPI Metric Cards */}
+      {/* Summary KPI Metric Cards
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:gap-4">
         <Card className="shadow-2xs">
           <CardContent className="p-4">
@@ -563,7 +563,7 @@ export default function InventoryUnitsPage() {
             </p>
           </CardContent>
         </Card>
-      </div>
+      </div> */}
 
       {/* Filter and Search Bar */}
       <Card className="shadow-2xs">
@@ -756,9 +756,8 @@ export default function InventoryUnitsPage() {
                   return (
                     <TableRow
                       key={lot.lotId}
-                      className={`hover:bg-muted/30 transition-colors ${
-                        isHighlighted ? "bg-indigo-500/15 dark:bg-indigo-500/20 ring-1 ring-indigo-500" : ""
-                      }`}
+                      className={`hover:bg-muted/30 transition-colors ${isHighlighted ? "bg-indigo-500/15 dark:bg-indigo-500/20 ring-1 ring-indigo-500" : ""
+                        }`}
                     >
                       {/* Lot Number & Barcode */}
                       <TableCell className="align-top py-3">
@@ -883,13 +882,19 @@ export default function InventoryUnitsPage() {
                         </div>
                       </TableCell>
 
-                      {/* Inward & Expiry Dates */}
+                      {/* Inward, Mfg & Expiry Dates */}
                       <TableCell className="align-top py-3">
                         <div className="space-y-1">
                           <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
                             <Calendar className="h-3 w-3 text-slate-400 shrink-0" />
                             <span>Inward: {formatDate(lot.inwardDate)}</span>
                           </div>
+                          {lot.manufacturingDate && (
+                            <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
+                              <Calendar className="h-3 w-3 text-slate-400 shrink-0" />
+                              <span>Mfg: {formatDate(lot.manufacturingDate)}</span>
+                            </div>
+                          )}
                           <div>
                             <Badge
                               variant="outline"
@@ -1171,19 +1176,19 @@ export default function InventoryUnitsPage() {
         product={
           printModalState.lot
             ? {
-                productId: printModalState.lot.productId,
-                productName: printModalState.lot.productName,
-                baseSKU: printModalState.lot.productName
-              }
+              productId: printModalState.lot.productId,
+              productName: printModalState.lot.productName,
+              baseSKU: printModalState.lot.productName
+            }
             : undefined
         }
         variant={
           printModalState.lot
             ? {
-                variantId: printModalState.lot.variantId,
-                variantName: printModalState.lot.variantName,
-                skuSuffix: printModalState.lot.skuSuffix
-              }
+              variantId: printModalState.lot.variantId,
+              variantName: printModalState.lot.variantName,
+              skuSuffix: printModalState.lot.skuSuffix
+            }
             : undefined
         }
         lots={printModalState.lots || (printModalState.lot ? [printModalState.lot] : [])}

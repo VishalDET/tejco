@@ -228,6 +228,7 @@ export default function StockInwardDetailsPage() {
             lotId: Number(item.lotId || 0),
             lotNumber: assignedLot,
             purchasePrice: Number(item.purchasePrice ?? item.unitPrice ?? item.unitCost ?? 0),
+            manufacturingDate: item.manufacturingDate ? formatIsoDate(item.manufacturingDate) : null,
             expiryDate: formatIsoDate(item.expiryDate)
           }
         }),
@@ -903,30 +904,46 @@ export default function StockInwardDetailsPage() {
                         </div>
                       </td>
                       <td className="py-3 px-4">
-                        {item.expiryDate ? (
-                          <div className="flex flex-col gap-0.5">
-                            <span className="font-mono text-xs font-semibold text-foreground">
-                              {new Date(item.expiryDate).toLocaleDateString("en-IN", {
-                                day: "2-digit",
-                                month: "short",
-                                year: "numeric"
-                              })}
+                        <div className="flex flex-col gap-1">
+                          {item.manufacturingDate && (
+                            <span className="font-mono text-[10px] text-muted-foreground">
+                              Mfg:{" "}
+                              <strong className="text-foreground font-semibold">
+                                {new Date(item.manufacturingDate).toLocaleDateString("en-IN", {
+                                  day: "2-digit",
+                                  month: "short",
+                                  year: "numeric"
+                                })}
+                              </strong>
                             </span>
-                            <Badge
-                              variant="outline"
-                              className={`text-[9px] font-mono px-1.5 py-0 w-fit ${expiryInfo.status === "valid"
-                                ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30"
-                                : expiryInfo.status === "expiring-soon"
-                                  ? "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30"
-                                  : "bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/30"
-                                }`}
-                            >
-                              {expiryInfo.label}
-                            </Badge>
-                          </div>
-                        ) : (
-                          <span className="text-[11px] text-muted-foreground font-mono">—</span>
-                        )}
+                          )}
+                          {item.expiryDate ? (
+                            <div className="flex flex-col gap-0.5">
+                              <span className="font-mono text-xs font-semibold text-foreground">
+                                {new Date(item.expiryDate).toLocaleDateString("en-IN", {
+                                  day: "2-digit",
+                                  month: "short",
+                                  year: "numeric"
+                                })}
+                              </span>
+                              <Badge
+                                variant="outline"
+                                className={`text-[9px] font-mono px-1.5 py-0 w-fit ${expiryInfo.status === "valid"
+                                  ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30"
+                                  : expiryInfo.status === "expiring-soon"
+                                    ? "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30"
+                                    : "bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/30"
+                                  }`}
+                              >
+                                {expiryInfo.label}
+                              </Badge>
+                            </div>
+                          ) : (
+                            !item.manufacturingDate && (
+                              <span className="text-[11px] text-muted-foreground font-mono">—</span>
+                            )
+                          )}
+                        </div>
                       </td>
                       <td className="py-3 px-4 text-center font-bold">{expQty}</td>
                       <td className="py-3 px-4 text-center font-bold text-primary">{recQty}</td>

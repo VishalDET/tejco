@@ -8,7 +8,6 @@ import {
     RefreshCw,
     Calendar,
     AlertCircle,
-    Inbox,
     ClipboardList,
     Truck,
     Users,
@@ -708,17 +707,7 @@ export default function ReportsPage() {
                 </Card>
             )}
 
-            {!loading && !error && rows !== null && rows.length === 0 && (
-                <Card className="flex flex-col items-center justify-center py-16 border-dashed">
-                    <Inbox className="h-10 w-10 text-muted-foreground mb-3" />
-                    <p className="text-sm font-medium">No data found</p>
-                    <p className="text-xs text-muted-foreground mt-1">
-                        Try adjusting the date range or check back later.
-                    </p>
-                </Card>
-            )}
-
-            {!loading && !error && rows && rows.length > 0 && (
+            {!loading && !error && rows !== null && (
                 <Card className="overflow-hidden border-slate-200 dark:border-slate-800">
                     <CardHeader className="pb-0 pt-4 px-4 border-b border-slate-100 dark:border-slate-800 print:hidden">
                         <div className="flex items-center justify-between pb-3">
@@ -741,7 +730,7 @@ export default function ReportsPage() {
                                     <Printer className="h-3.5 w-3.5" />
                                     Print
                                 </Button>
-                                <Button variant="outline" size="sm" onClick={handleExport} className="h-8 gap-1.5 text-xs">
+                                <Button variant="outline" size="sm" onClick={handleExport} disabled={rows.length === 0} className="h-8 gap-1.5 text-xs">
                                     <Download className="h-3.5 w-3.5" />
                                     CSV
                                 </Button>
@@ -819,30 +808,41 @@ export default function ReportsPage() {
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
-                                    {rows.map((row, i) => (
-                                        <TableRow
-                                            key={i}
-                                            className="hover:bg-slate-50/70 dark:hover:bg-slate-900/40 transition-colors border-b border-slate-100 dark:border-slate-800"
-                                        >
-                                            {columns.map((col) => (
-                                                <TableCell
-                                                    key={col.key}
-                                                    style={{
-                                                        minWidth: col.minWidth ?? (col.wrap ? "150px" : "110px"),
-                                                        maxWidth: col.maxWidth,
-                                                    }}
-                                                    className={`py-2.5 px-4 text-sm align-top ${col.align === "right"
-                                                        ? "text-right"
-                                                        : col.align === "center"
-                                                            ? "text-center"
-                                                            : "text-left"
-                                                        } ${col.wrap ? "whitespace-normal break-words leading-relaxed" : "whitespace-nowrap"}`}
-                                                >
-                                                    {formatCell(row[col.key])}
-                                                </TableCell>
-                                            ))}
+                                    {rows.length === 0 ? (
+                                        <TableRow className="hover:bg-transparent">
+                                            <TableCell
+                                                colSpan={Math.max(1, columns.length)}
+                                                className="py-10 text-center text-xs text-muted-foreground"
+                                            >
+                                                No data found for the selected period ({startDate} to {endDate}).
+                                            </TableCell>
                                         </TableRow>
-                                    ))}
+                                    ) : (
+                                        rows.map((row, i) => (
+                                            <TableRow
+                                                key={i}
+                                                className="hover:bg-slate-50/70 dark:hover:bg-slate-900/40 transition-colors border-b border-slate-100 dark:border-slate-800"
+                                            >
+                                                {columns.map((col) => (
+                                                    <TableCell
+                                                        key={col.key}
+                                                        style={{
+                                                            minWidth: col.minWidth ?? (col.wrap ? "150px" : "110px"),
+                                                            maxWidth: col.maxWidth,
+                                                        }}
+                                                        className={`py-2.5 px-4 text-sm align-top ${col.align === "right"
+                                                            ? "text-right"
+                                                            : col.align === "center"
+                                                                ? "text-center"
+                                                                : "text-left"
+                                                            } ${col.wrap ? "whitespace-normal break-words leading-relaxed" : "whitespace-nowrap"}`}
+                                                    >
+                                                        {formatCell(row[col.key])}
+                                                    </TableCell>
+                                                ))}
+                                            </TableRow>
+                                        ))
+                                    )}
                                 </TableBody>
                             </Table>
                         </div>

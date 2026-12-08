@@ -1662,11 +1662,16 @@ export interface RolePermission {
 export interface RoleAuditLog {
   logId?: number
   id?: number
+  tableName?: string
+  recordId?: string
+  userId?: number
   roleId?: number
   roleName?: string
   action?: string
   performedBy?: string
   user?: string
+  oldValues?: string
+  newValues?: string
   timestamp?: string
   createdAt?: string
   details?: string
@@ -1890,6 +1895,7 @@ export interface ProductLot {
   purchaseOrderId?: number | null
   purchaseOrderItemId?: number | null
   expiryDate?: string
+  manufacturingDate?: string | null
   status: "Pending" | "Active" | "Depleted" | "Expired" | string
   createdAt?: string
   updatedAt?: string

@@ -225,6 +225,7 @@ export default function StockInwardFormPage() {
                 locationCode: i.locationCode || "RACK-A1",
                 lotNumber: i.lotNumber || "",
                 lotBarcode: i.lotBarcode || i.lotNumber || "",
+                manufacturingDate: i.manufacturingDate ? i.manufacturingDate.slice(0, 10) : "",
                 expiryDate: i.expiryDate ? i.expiryDate.slice(0, 10) : ""
               }))
             })
@@ -994,6 +995,7 @@ export default function StockInwardFormPage() {
           lotId: Number(i.lotId || 0),
           lotNumber: assignedLot,
           purchasePrice: Number(i.purchasePrice ?? i.unitPrice ?? 0),
+          manufacturingDate: i.manufacturingDate ? formatIsoDate(i.manufacturingDate) : null,
           expiryDate: formatIsoDate(i.expiryDate)
         }
       }),
@@ -1451,6 +1453,7 @@ export default function StockInwardFormPage() {
                       <th className="py-2.5 px-3 w-28 text-right">Unit Rate (₹)</th>
                       <th className="py-2.5 px-3 w-52">Lot #</th>
                       <th className="py-2.5 px-3 w-40">Barcode</th>
+                      <th className="py-2.5 px-3 w-40">Mfg Date</th>
                       <th className="py-2.5 px-3 w-44 text-rose-600 dark:text-rose-400">
                         Expiry Date <span className="text-xs font-bold">*</span>
                       </th>
@@ -1709,6 +1712,16 @@ export default function StockInwardFormPage() {
                                 <p className="text-[10px] text-muted-foreground font-mono">Auto-assigned with lot</p>
                               )}
                             </div>
+                          </td>
+
+                          {/* Manufacturing Date */}
+                          <td className="py-2.5 px-3 align-top">
+                            <Input
+                              type="date"
+                              value={item.manufacturingDate || ""}
+                              onChange={(e) => handleItemChange(idx, "manufacturingDate", e.target.value)}
+                              className="h-8 text-xs font-mono bg-background"
+                            />
                           </td>
 
                           {/* Expiry Date (Mandatory in Phase 1) */}
