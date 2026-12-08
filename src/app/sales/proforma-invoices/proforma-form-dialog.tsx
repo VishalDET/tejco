@@ -134,8 +134,60 @@ export function ProformaFormDialog({ open, onOpenChange, proforma, onSave }: Pro
           ? (proforma as any).doctorSpeciality.join(", ")
           : ((proforma as any).doctorSpeciality || ""),
         clientGSTIN: (proforma as any).clientGSTIN || proforma.gstinNo || "",
+        paymentStatus: (proforma as any).paymentStatus || "Unpaid",
         freight: Number((proforma as any).freight) || 0,
       })
+
+      // Fetch full up-to-date Proforma details when editing an existing record
+      const existingId = Number(proforma.proformaId || proforma.id || 0)
+      if (open && existingId > 0) {
+        proformaApi
+          .getById(String(existingId))
+          .then((res: any) => {
+            const full = res?.data || res
+            if (!full || typeof full !== "object") return
+            const fullItems = (full.items || full.lineItems || []).map((item: any) => {
+              const rawVid = item.variantId !== undefined ? item.variantId : item.variant_id
+              const parsedVid = rawVid !== null && rawVid !== undefined && !isNaN(Number(rawVid)) ? Number(rawVid) : null
+              return {
+                ...item,
+                variantId: parsedVid !== null && parsedVid > 0 ? parsedVid : null,
+                unitPrice: item.rate ?? item.unitPrice ?? 0,
+                rate: item.rate ?? item.unitPrice ?? 0,
+              }
+            })
+            const fullBilling = full.billingAddress || ""
+            const fullShipping = full.shippingAddress || fullBilling
+            setSameAsBilling(!fullShipping || fullShipping === fullBilling)
+            setForm((prev) => ({
+              ...prev,
+              ...full,
+              id: String(full.proformaInvoiceId || full.proformaId || existingId),
+              proformaId: full.proformaInvoiceId || full.proformaId || existingId,
+              clientId: full.clientId ? String(full.clientId) : prev.clientId,
+              clientName: full.billingName || full.clientName || prev.clientName,
+              billingName: full.billingName || full.clientName || prev.billingName,
+              billingAddress: fullBilling || prev.billingAddress,
+              shippingAddress: fullShipping || prev.shippingAddress,
+              date: (full.piDate || full.date) ? String(full.piDate || full.date).split("T")[0] : prev.date,
+              paymentType: full.paymentType || prev.paymentType || "Domestic",
+              currencyType: full.currencyType || prev.currencyType || "INR",
+              paymentStatus: full.paymentStatus || (prev as any).paymentStatus || "Unpaid",
+              deliveryTerms: full.deliveryTerms || prev.deliveryTerms || "",
+              paymentTerms: full.paymentTerms || prev.paymentTerms || "",
+              salesPersonId: full.salesPersonId ? String(full.salesPersonId) : prev.salesPersonId,
+              salesPersonName: full.salesPersonName || prev.salesPersonName || "",
+              doctorName: full.doctorName || prev.doctorName || "",
+              doctorSpeciality: Array.isArray(full.doctorSpeciality)
+                ? full.doctorSpeciality.join(", ")
+                : (full.doctorSpeciality || prev.doctorSpeciality || ""),
+              clientGSTIN: full.clientGSTIN || full.gstinNo || prev.clientGSTIN || "",
+              freight: Number(full.freight ?? prev.freight) || 0,
+              items: fullItems.length > 0 ? fullItems : prev.items,
+            }))
+          })
+          .catch(() => {})
+      }
     } else {
       setSameAsBilling(true)
       const year = new Date().getFullYear()

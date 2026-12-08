@@ -42,6 +42,7 @@ export interface ApiProforma {
   deliveryTime?: string
   deliveryTerms?: string
   paymentTerms?: string
+  paymentStatus?: string
   salesPersonName: string
   salesPersonCell: string
   salesPersonId?: number | string
@@ -77,6 +78,7 @@ export interface ProformaInvoice extends Omit<SalesDocument, 'items'> {
   deliveryTime: string
   deliveryTerms?: string
   paymentTerms?: string
+  paymentStatus?: string
   salesPersonName: string
   salesPersonCell: string
   salesPersonId?: string
