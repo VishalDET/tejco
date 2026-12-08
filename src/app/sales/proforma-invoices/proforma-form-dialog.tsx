@@ -33,6 +33,19 @@ export function ProformaFormDialog({ open, onOpenChange, proforma, onSave }: Pro
   const [form, setForm] = useState<Partial<ProformaInvoice>>({})
   const [isSaving, setIsSaving] = useState(false)
   const [draftPayments, setDraftPayments] = useState<RecordPaymentPayload[]>([])
+  const [paymentStatusOptions, setPaymentStatusOptions] = useState<string[]>(["Unpaid", "Partially Paid", "Paid"])
+
+  useEffect(() => {
+    accountsApi
+      .getPaymentOptions()
+      .then((res) => {
+        const data = (res as any)?.data || res
+        if (Array.isArray(data?.paymentStatuses) && data.paymentStatuses.length > 0) {
+          setPaymentStatusOptions(data.paymentStatuses)
+        }
+      })
+      .catch(() => {})
+  }, [])
   const [users, setUsers] = useState<any[]>([])
   const [loadingUsers, setLoadingUsers] = useState(false)
   const [currencies, setCurrencies] = useState<string[]>(["USD", "EUR", "GBP"])
@@ -850,9 +863,11 @@ export function ProformaFormDialog({ open, onOpenChange, proforma, onSave }: Pro
                 >
                   <SelectTrigger className="border-slate-200"><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="Unpaid">Unpaid</SelectItem>
-                    <SelectItem value="Partially Paid">Partially Paid</SelectItem>
-                    <SelectItem value="Paid">Paid</SelectItem>
+                    {paymentStatusOptions.map((statusOpt) => (
+                      <SelectItem key={statusOpt} value={statusOpt}>
+                        {statusOpt}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>

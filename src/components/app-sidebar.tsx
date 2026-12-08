@@ -13,6 +13,7 @@ import {
     RotateCcw,
     Globe,
     History,
+    CreditCard,
 } from "lucide-react"
 
 import { useAuth } from "@/hooks/use-auth"
@@ -102,7 +103,16 @@ const data: { navMain: NavItem[] } = {
                 { title: "Quotations", url: "/sales/quotations", permission: "Quotations.View" },
                 { title: "Proforma Invoices", url: "/sales/proforma-invoices", permission: "ProformaInvoices.View" },
                 { title: "Sales Order", url: "/sales/orders", permission: "SalesOrders.View" },
+            ],
+        },
+        {
+            title: "Accounts",
+            url: "#",
+            icon: CreditCard,
+            permission: ["Accounts.Dashboard.View", "Invoices.View", "SalesOrders.View", "Sales.Invoice.Generate"],
+            items: [
                 { title: "Invoices", url: "/sales/invoices", permission: ["Invoices.View", "SalesOrders.View", "Sales.Invoice.Generate"] },
+                { title: "Outstanding Payments", url: "/payments", permission: ["Accounts.Dashboard.View", "Invoices.View", "SalesOrders.View"] },
             ],
         },
         {

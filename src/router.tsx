@@ -19,6 +19,7 @@ import OrdersPage from "@/app/sales/orders/page"
 import OrderDetailsPage from "@/app/sales/orders/[id]/page"
 import InvoicesPage from "@/app/sales/invoices/page"
 import InvoiceDetailsPage from "@/app/sales/invoices/[id]/page"
+import OutstandingPaymentsPage from "@/app/payments/page"
 import ChallansPage from "@/app/sales/challans/page"
 import InternationalSalesPage from "@/app/international-sales/page"
 
@@ -132,6 +133,7 @@ export const router = createBrowserRouter([
       { path: "international-sales/:id", element: <ProtectedRoute superAdminOnly permission="SalesOrders.View"><OrderDetailsPage /></ProtectedRoute> },
       { path: "sales/invoices", element: <ProtectedRoute permission={["Invoices.View", "SalesOrders.View", "Sales.Invoice.Generate"]}><InvoicesPage /></ProtectedRoute> },
       { path: "sales/invoices/:id", element: <ProtectedRoute permission={["Invoices.View", "SalesOrders.View", "Sales.Invoice.Generate"]}><InvoiceDetailsPage /></ProtectedRoute> },
+      { path: "payments", element: <ProtectedRoute permission={["Accounts.Dashboard.View", "Invoices.View", "SalesOrders.View"]}><OutstandingPaymentsPage /></ProtectedRoute> },
       { path: "sales/challans", element: <ProtectedRoute permission="SalesOrders.View"><ChallansPage /></ProtectedRoute> },
 
       // Inventory
