@@ -33,7 +33,7 @@ export function ProformaFormDialog({ open, onOpenChange, proforma, onSave }: Pro
   const [form, setForm] = useState<Partial<ProformaInvoice>>({})
   const [isSaving, setIsSaving] = useState(false)
   const [draftPayments, setDraftPayments] = useState<RecordPaymentPayload[]>([])
-  const [paymentStatusOptions, setPaymentStatusOptions] = useState<string[]>(["Unpaid", "Partially Paid", "Paid"])
+  const [paymentStatusOptions, setPaymentStatusOptions] = useState<string[]>(["Unpaid", "25%", "50%", "75%", "Paid"])
 
   useEffect(() => {
     accountsApi
@@ -803,6 +803,7 @@ export function ProformaFormDialog({ open, onOpenChange, proforma, onSave }: Pro
               <div className="space-y-2 min-w-0">
                 <Label>Client / Doctor *</Label>
                 <ClientSelector
+                  allowEdit
                   selectedClientId={form.clientId ? String(form.clientId) : undefined}
                   selectedClientName={form.clientName || form.billingName}
                   onSelect={(c) => {
@@ -1244,7 +1245,7 @@ export function ProformaFormDialog({ open, onOpenChange, proforma, onSave }: Pro
               />
             </div>
 
-            {((form as any).paymentStatus === "Partially Paid" || (form as any).paymentStatus === "Paid") && (
+            {["25%", "50%", "75%", "Paid", "Partially Paid"].includes((form as any).paymentStatus) && (
               <div className="pt-4">
                 <PaymentManagementCard
                   entityType="proforma"

@@ -347,6 +347,23 @@ export function QuotationFormDialog({ open, onOpenChange, quotation, onSave }: Q
       toast.error("Please select a valid Sales Representative")
       return
     }
+    if (!form.clientName?.trim()) {
+      toast.error("Client Name is required")
+      return
+    }
+    if (!(form.doctorName || (quotation as any)?.doctorName || form.clientName)?.trim()) {
+      toast.error("Doctor Name is required")
+      return
+    }
+    if (!(form.clientMobileNo || quotation?.clientMobileNo)?.trim()) {
+      toast.error("Client Mobile Number is required")
+      return
+    }
+    if (!(form.billingAddress || form.clientAddress)?.trim()) {
+      toast.error("Billing Address is required")
+      return
+    }
+
     setIsSaving(true)
 
     try {
@@ -360,6 +377,9 @@ export function QuotationFormDialog({ open, onOpenChange, quotation, onSave }: Q
       const payload = {
         quotationId: quotationIdNum,
         quotationNumber: form.quotationNumber || form.number || "",
+        quotationType: (form as any).quotationType || "Quotation",
+        parentQuotationId: (form as any).parentQuotationId ? Number((form as any).parentQuotationId) : null,
+        clientId: form.clientId && !isNaN(Number(form.clientId)) ? Number(form.clientId) : null,
         quotationDate: form.quotationDate
           ? new Date(form.quotationDate).toISOString()
           : (form.date ? new Date(form.date).toISOString() : new Date().toISOString()),
@@ -486,6 +506,7 @@ export function QuotationFormDialog({ open, onOpenChange, quotation, onSave }: Q
               <div className="space-y-2 min-w-0">
                 <Label>Client / Doctor *</Label>
                 <ClientSelector
+                  allowEdit
                   selectedClientId={form.clientId}
                   selectedClientName={form.clientName}
                   onSelect={(c) => {

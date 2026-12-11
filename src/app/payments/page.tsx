@@ -345,7 +345,7 @@ export default function OutstandingPaymentsPage() {
               ) : (
                 rows.map((row) => {
                   const sym = getCurrencySymbol(row.currency)
-                  const isPartial = (row.paymentStatus || "").toLowerCase().includes("partial")
+                  const isPartial = ["25%", "50%", "75%"].includes(row.paymentStatus) || (row.paymentStatus || "").toLowerCase().includes("partial")
                   return (
                     <TableRow key={row.orderId || row.orderNumber}>
                       <TableCell className="font-mono font-semibold">

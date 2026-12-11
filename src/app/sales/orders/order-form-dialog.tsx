@@ -613,6 +613,7 @@ export function OrderFormDialog({ open, onOpenChange, order, onSave, defaultPaym
               <div className="space-y-2 min-w-0">
                 <Label>Client / Doctor *</Label>
                 <ClientSelector
+                  allowEdit
                   selectedClientId={form.clientId}
                   selectedClientName={form.clientName}
                   onSelect={(c) => {

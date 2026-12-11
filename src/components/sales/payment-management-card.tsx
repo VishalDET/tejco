@@ -120,7 +120,15 @@ export function PaymentManagementCard({
     ? Math.max(0, totalAmount - totalReceived)
     : (summary?.outstandingBalance ?? Math.max(0, totalAmount - totalReceived))
   const paymentStatus = isDraftMode
-    ? (totalReceived <= 0 ? "Unpaid" : totalReceived >= totalAmount && totalAmount > 0 ? "Paid" : "Partially Paid")
+    ? (() => {
+        if (totalReceived <= 0) return "Unpaid"
+        if (totalAmount <= 0) return "25%"
+        const pct = (totalReceived / totalAmount) * 100
+        if (pct >= 100) return "Paid"
+        if (pct >= 75) return "75%"
+        if (pct >= 50) return "50%"
+        return "25%"
+      })()
     : (summary?.paymentStatus || fallbackPaymentStatus)
   const activeCurrency = summary?.currency || defaultCurrency || "INR"
   const sym = getCurrencySymbol(activeCurrency)
@@ -204,7 +212,7 @@ export function PaymentManagementCard({
   }
 
   const isPaid = paymentStatus.toLowerCase() === "paid"
-  const isPartial = paymentStatus.toLowerCase().includes("partial")
+  const isPartial = ["25%", "50%", "75%"].includes(paymentStatus) || paymentStatus.toLowerCase().includes("partial")
 
   return (
     <>

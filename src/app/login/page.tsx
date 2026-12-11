@@ -84,6 +84,18 @@ export default function LoginPage() {
 
             // Standardize full user identity attributes
             const userId = userData?.userId ?? userData?.id ?? loginUser?.userId ?? loginUser?.id ?? 1
+
+            // Fetch full user profile from /api/User/GetById/{id}
+            try {
+                const userDetailRes: any = await usersApi.getById(String(userId))
+                const fetchedUser = userDetailRes?.data || userDetailRes
+                if (fetchedUser && typeof fetchedUser === "object") {
+                    userData = { ...(userData || {}), ...fetchedUser }
+                }
+            } catch {
+                // Ignore if user lacks Users.View permission; fallback to login payload
+            }
+
             const fullName = (userData?.name || `${userData?.firstName || ""} ${userData?.lastName || ""}`.trim()) || userData?.username || formData.username
             const phone = userData?.phone || userData?.mobile || userData?.mobileNumber || ""
 

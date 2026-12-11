@@ -177,8 +177,8 @@ export default function OrderOutwardPage() {
     try {
       // Parallel fetch for Sales Orders, Products Catalog, Warehouses, and Outward Orders
       const [resOrders, resProducts, resWarehouses, resOutward] = await Promise.all([
-        salesOrderApi.getAll({ Status: "Invoice Generated", PageSize: 500 }).catch((e) => {
-          console.error("Failed to fetch invoice generated sales orders:", e)
+        orderOutwardApi.getPendingSalesOrders({ status: "Approved", pageNumber: 1, pageSize: 500 }).catch((e) => {
+          console.error("Failed to fetch pending sales orders:", e)
           return []
         }),
         productsApi.getAll().catch(() => []),
@@ -204,7 +204,7 @@ export default function OrderOutwardPage() {
       // Fallback: If Status="Invoice Generated" returned empty, fetch general list and filter client-side
       if (rawList.length === 0) {
         try {
-          const fallbackRes = await salesOrderApi.getAll({ PageSize: 500 })
+          const fallbackRes = await orderOutwardApi.getPendingSalesOrders({ pageNumber: 1, pageSize: 500 })
           let allList: any[] = []
           if (Array.isArray(fallbackRes)) {
             allList = fallbackRes

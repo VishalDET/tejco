@@ -47,9 +47,21 @@ export function TopNav({ onLogout }: TopNavProps) {
         }
     }
 
-    const userName = user ? `${user.firstName} ${user.lastName}` : "Admin User"
-    const userEmail = user ? user.email : "admin@tejco.com"
-    const userInitials = user ? `${user.firstName?.[0]}${user.lastName?.[0]}` : "AD"
+    const fullName = user
+        ? (`${user.firstName || ""} ${user.lastName || ""}`.trim() || user.name || user.username || user.email || "User")
+        : "Admin User"
+    const userName = fullName
+    const userEmail = user?.email || "admin@tejco.com"
+    const userInitials = user
+        ? ((`${user.firstName?.[0] || ""}${user.lastName?.[0] || ""}`.trim()) ||
+            fullName
+                .split(/\s+/)
+                .filter(Boolean)
+                .slice(0, 2)
+                .map((p: string) => p[0]?.toUpperCase())
+                .join("") ||
+            "US")
+        : "AD"
 
     return (
         <header className="sticky top-0 z-30 flex h-16 w-full shrink-0 items-center justify-between border-b bg-background px-4 sm:px-6">

@@ -131,9 +131,9 @@ export const router = createBrowserRouter([
       { path: "sales/orders/:id", element: <ProtectedRoute permission="SalesOrders.View"><OrderDetailsPage /></ProtectedRoute> },
       { path: "international-sales", element: <ProtectedRoute superAdminOnly permission="SalesOrders.View"><InternationalSalesPage /></ProtectedRoute> },
       { path: "international-sales/:id", element: <ProtectedRoute superAdminOnly permission="SalesOrders.View"><OrderDetailsPage /></ProtectedRoute> },
-      { path: "sales/invoices", element: <ProtectedRoute permission={["Invoices.View", "SalesOrders.View", "Sales.Invoice.Generate"]}><InvoicesPage /></ProtectedRoute> },
-      { path: "sales/invoices/:id", element: <ProtectedRoute permission={["Invoices.View", "SalesOrders.View", "Sales.Invoice.Generate"]}><InvoiceDetailsPage /></ProtectedRoute> },
-      { path: "payments", element: <ProtectedRoute permission={["Accounts.Dashboard.View", "Invoices.View", "SalesOrders.View"]}><OutstandingPaymentsPage /></ProtectedRoute> },
+      { path: "sales/invoices", element: <ProtectedRoute permission={["Accounts.Dashboard.View", "Invoices.View"]}><InvoicesPage /></ProtectedRoute> },
+      { path: "sales/invoices/:id", element: <ProtectedRoute permission={["Accounts.Dashboard.View", "Invoices.View"]}><InvoiceDetailsPage /></ProtectedRoute> },
+      { path: "payments", element: <ProtectedRoute permission={["Accounts.Dashboard.View"]}><OutstandingPaymentsPage /></ProtectedRoute> },
       { path: "sales/challans", element: <ProtectedRoute permission="SalesOrders.View"><ChallansPage /></ProtectedRoute> },
 
       // Inventory

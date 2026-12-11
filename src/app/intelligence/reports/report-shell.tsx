@@ -23,7 +23,7 @@ export function TejcoDocumentHeader({
     docNo,
     pageNo = "01",
     issueNo = "01",
-    issueDate = "01.07.2026",
+    issueDate = new Date().toLocaleDateString("en-GB").replace(/\//g, "."),
     revisionNo = "00",
     revisionDate = "NA",
 }: DocumentHeaderProps) {

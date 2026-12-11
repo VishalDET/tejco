@@ -67,11 +67,11 @@ const data: { navMain: NavItem[] } = {
             permission: ["Products.View", "Products.MaskedView", "Products.FullView", "Inventory.View", "StockInward.View", "OrderOutward.View", "Dispatch.View"],
             items: [
                 { title: "Products", url: "/inventory/products", permission: ["Products.View", "Products.MaskedView", "Products.FullView"] },
-                { title: "Stock Inward", url: "/inventory/stock-inward", permission: ["StockInward.View", "Inventory.StockInward", "Inventory.View"] },
+                { title: "Stock Inward", url: "/inventory/stock-inward", permission: ["StockInward.View", "Inventory.StockInward"] },
                 { title: "Lots & Barcodes", url: "/inventory/units", permission: ["Inventory.Lots.View", "Products.FullView"] },
-                { title: "Stock Transfer", url: "/inventory/stock-transfer", permission: ["Inventory.Transfer", "Inventory.View", "Warehouses.View"] },
-                { title: "Order Outward", url: "/inventory/order-outward", permission: ["OrderOutward.View", "Inventory.Dispatch", "Inventory.View"] },
-                { title: "Dispatch Orders", url: "/inventory/dispatch", permission: ["Dispatch.View", "Inventory.Dispatch", "Inventory.View"] },
+                { title: "Stock Transfer", url: "/inventory/stock-transfer", permission: ["Inventory.Transfer", "Warehouses.View"] },
+                { title: "Order Outward", url: "/inventory/order-outward", permission: ["OrderOutward.View"] },
+                { title: "Dispatch Orders", url: "/inventory/dispatch", permission: ["Dispatch.View"] },
             ],
         },
         {
@@ -109,10 +109,10 @@ const data: { navMain: NavItem[] } = {
             title: "Accounts",
             url: "#",
             icon: CreditCard,
-            permission: ["Accounts.Dashboard.View", "Invoices.View", "SalesOrders.View", "Sales.Invoice.Generate"],
+            permission: ["Accounts.Dashboard.View"],
             items: [
-                { title: "Invoices", url: "/sales/invoices", permission: ["Invoices.View", "SalesOrders.View", "Sales.Invoice.Generate"] },
-                { title: "Outstanding Payments", url: "/payments", permission: ["Accounts.Dashboard.View", "Invoices.View", "SalesOrders.View"] },
+                { title: "Invoices", url: "/sales/invoices", permission: ["Accounts.Dashboard.View", "Invoices.View"] },
+                { title: "Outstanding Payments", url: "/payments", permission: ["Accounts.Dashboard.View"] },
             ],
         },
         {
@@ -125,7 +125,7 @@ const data: { navMain: NavItem[] } = {
             title: "Goods Return",
             url: "#",
             icon: RotateCcw,
-            permission: "GoodsReturn.View",
+            permission: ["GoodsReturn.View", "Returns.View"],
             items: [
                 { title: "Return Requests", url: "/goods-return", permission: "GoodsReturn.View" },
                 { title: "Credit Notes", url: "/goods-return/credit-notes", permission: "GoodsReturn.View" },
@@ -187,6 +187,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             .filter((item) => {
                 // If item is restricted to Super Admin only, hide from all others
                 if (item.superAdminOnly && !isSuper) return false
+                // Accounts tab is strictly for Accounts team and SuperAdmin
+                if (item.title === "Accounts") {
+                    const isAccountsRole = String(user?.role || "").toLowerCase().includes("account")
+                    if (!isSuper && !isAccountsRole) return false
+                }
                 return true
             })
             .map((item) => {

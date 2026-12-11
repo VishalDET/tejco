@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react"
-import { Check, ChevronsUpDown, Search, User, Loader2, Plus } from "lucide-react"
+import { Check, ChevronsUpDown, Search, User, Loader2, Plus, Pencil } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { ScrollArea } from "@/components/ui/scroll-area"
@@ -13,15 +13,19 @@ interface ClientSelectorProps {
   selectedClientId?: string
   selectedClientName?: string
   onSelect: (client: Client) => void
+  allowEdit?: boolean
 }
 
-export function ClientSelector({ selectedClientId, selectedClientName, onSelect }: ClientSelectorProps) {
+export function ClientSelector({ selectedClientId, selectedClientName, onSelect, allowEdit = false }: ClientSelectorProps) {
   const [open, setOpen] = useState(false)
   const [clients, setClients] = useState<Client[]>([])
   const [searchQuery, setSearchQuery] = useState("")
   const [isLoading, setIsLoading] = useState(false)
   const [fetchedSelectedClient, setFetchedSelectedClient] = useState<Client | null>(null)
   const [isCreateOpen, setIsCreateOpen] = useState(false)
+  const [isEditOpen, setIsEditOpen] = useState(false)
+  const [editingClient, setEditingClient] = useState<Client | null>(null)
+  const [loadingEditClient, setLoadingEditClient] = useState(false)
   const debounceTimerRef = useRef<NodeJS.Timeout | null>(null)
 
   const selectedClient = 
@@ -86,21 +90,54 @@ export function ClientSelector({ selectedClientId, selectedClientName, onSelect 
     setOpen(false)
   }
 
+  const handleEditSelectedClient = async () => {
+    const targetId = selectedClientId || selectedClient?.id
+    if (!targetId || targetId === "0") return
+    setLoadingEditClient(true)
+    try {
+      const full = await clientsApi.getById(String(targetId))
+      setEditingClient(full || selectedClient || null)
+      setIsEditOpen(true)
+    } catch {
+      if (selectedClient) {
+        setEditingClient(selectedClient)
+        setIsEditOpen(true)
+      }
+    } finally {
+      setLoadingEditClient(false)
+    }
+  }
+
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={
-        <Button
-          variant="outline"
-          role="combobox"
-          aria-expanded={open}
-          className="w-full flex items-center justify-between font-normal text-left min-w-0 max-w-full overflow-hidden"
-        >
-          <span className="truncate flex-1 min-w-0 pr-2">
-            {selectedClient ? selectedClient.name : (selectedClientName || "Select Client / Doctor...")}
-          </span>
-          <ChevronsUpDown className="h-4 w-4 shrink-0 opacity-50 ml-auto" />
-        </Button>
-      } />
+      <div className="flex items-center gap-1.5 w-full min-w-0">
+        <DialogTrigger render={
+          <Button
+            variant="outline"
+            role="combobox"
+            aria-expanded={open}
+            className="flex-1 flex items-center justify-between font-normal text-left min-w-0 max-w-full overflow-hidden"
+          >
+            <span className="truncate flex-1 min-w-0 pr-2">
+              {selectedClient ? selectedClient.name : (selectedClientName || "Select Client / Doctor...")}
+            </span>
+            <ChevronsUpDown className="h-4 w-4 shrink-0 opacity-50 ml-auto" />
+          </Button>
+        } />
+        {allowEdit && Boolean((selectedClientId && selectedClientId !== "0") || selectedClient?.id) && (
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            className="h-9 w-9 shrink-0"
+            title="Edit selected client information"
+            disabled={loadingEditClient}
+            onClick={handleEditSelectedClient}
+          >
+            {loadingEditClient ? <Loader2 className="h-4 w-4 animate-spin" /> : <Pencil className="h-4 w-4" />}
+          </Button>
+        )}
+      </div>
       <DialogContent className="sm:max-w-[480px] p-0 overflow-hidden">
         <DialogHeader className="p-4 border-b bg-slate-50/50 flex flex-row items-center justify-between">
           <DialogTitle className="text-sm font-semibold flex items-center gap-2">
@@ -198,6 +235,27 @@ export function ClientSelector({ selectedClientId, selectedClientName, onSelect 
           onSave={(newClient) => {
             handleSelect(newClient as Client)
             fetchClients(newClient.name || "")
+          }}
+        />
+      )}
+      {isEditOpen && editingClient && (
+        <ClientFormDialog
+          open={isEditOpen}
+          onOpenChange={setIsEditOpen}
+          client={editingClient}
+          onSave={async (updatedClient) => {
+            const targetId = String(updatedClient.id || editingClient.id || selectedClientId || "")
+            try {
+              const fresh = targetId ? await clientsApi.getById(targetId) : (updatedClient as Client)
+              const resolved = (fresh || updatedClient) as Client
+              setFetchedSelectedClient(resolved)
+              setClients((prev) => prev.map((c) => (String(c.id) === String(resolved.id) ? resolved : c)))
+              onSelect(resolved)
+            } catch {
+              const merged = { ...editingClient, ...updatedClient } as Client
+              setFetchedSelectedClient(merged)
+              onSelect(merged)
+            }
           }}
         />
       )}

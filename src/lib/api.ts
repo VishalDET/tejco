@@ -346,6 +346,27 @@ export const clientsApi = {
 
   /** DELETE /api/Client/Delete/{id} — delete a client */
   remove: (id: string | number) => apiClient.delete<void>(`/api/Client/Delete/${id}`),
+
+  /** PATCH /api/Client/{id}/QuickUpdate — inline customer quick update */
+  quickUpdate: (
+    id: string | number,
+    data: {
+      name?: string
+      company?: string
+      doctorName?: string
+      email?: string
+      phone?: string
+      gstin?: string
+      dateOfBirth?: string
+      doctorSpeciality?: string[]
+    }
+  ) => apiClient.patch<any>(`/api/Client/${id}/QuickUpdate`, data),
+
+  /** PUT /api/Client/{id}/ReassignSalesPerson — Admin/SuperAdmin reassign client ownership */
+  reassignSalesPerson: (
+    id: string | number,
+    data: { newSalesPersonId: number; ownershipLocked: boolean }
+  ) => apiClient.put<any>(`/api/Client/${id}/ReassignSalesPerson`, data),
 }
 
 export interface ApiVendor {
@@ -1356,6 +1377,20 @@ export interface ApiOutwardOrder {
 
 export const orderOutwardApi = {
   getAll: () => apiClient.get<ApiOutwardOrder[]>("/api/OrderOutward/GetAll"),
+  getPendingSalesOrders: (params?: {
+    status?: string
+    pageNumber?: number
+    pageSize?: number
+    searchTerm?: string
+  }) => {
+    const query = new URLSearchParams()
+    if (params?.status) query.append("status", params.status)
+    if (params?.pageNumber) query.append("pageNumber", String(params.pageNumber))
+    if (params?.pageSize) query.append("pageSize", String(params.pageSize))
+    if (params?.searchTerm) query.append("searchTerm", params.searchTerm)
+    const qStr = query.toString() ? `?${query.toString()}` : ""
+    return apiClient.get<any>(`/api/OrderOutward/PendingSalesOrders${qStr}`)
+  },
   getById: (id: number | string) => apiClient.get<ApiOutwardOrder>(`/api/OrderOutward/GetById/${id}`),
   create: (data: Partial<ApiOutwardOrder>) => apiClient.post<any>("/api/OrderOutward/Create", data),
   update: (id: number | string, data: ApiOutwardOrder) => apiClient.put<any>(`/api/OrderOutward/Update/${id}`, data),

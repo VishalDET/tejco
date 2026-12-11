@@ -122,7 +122,7 @@ export default function ProfilePage() {
             if (storedUser) {
                 try {
                     setUser(JSON.parse(storedUser))
-                } catch {}
+                } catch { }
             }
         } finally {
             setIsLoading(false)
@@ -209,11 +209,10 @@ export default function ProfilePage() {
                                 </Badge>
                                 <Badge
                                     variant="outline"
-                                    className={`font-normal ${
-                                        isUserActive
-                                            ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                                            : "bg-amber-50 text-amber-700 border-amber-200"
-                                    }`}
+                                    className={`font-normal ${isUserActive
+                                        ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                        : "bg-amber-50 text-amber-700 border-amber-200"
+                                        }`}
                                 >
                                     <BadgeCheck className="mr-1 h-3 w-3" />
                                     {user.status || "Active"}
