@@ -199,7 +199,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                 if (item.items && item.items.length > 0) {
                     const visibleSubItems = item.items.filter((sub) => {
                         if (sub.superAdminOnly && !isSuper) return false
-                        if (isSalesPerson && !isSuper && sub.title === "Clients") return false
+                        if (isSalesPerson && !isSuper && sub.url === "/stakeholders/clients") return false
                         if (isSuper) return true
                         if (!sub.permission) return true
                         const activePermissions = permissions && permissions.length > 0
