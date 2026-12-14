@@ -177,7 +177,7 @@ const data: { navMain: NavItem[] } = {
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     const location = useLocation()
     const pathname = location.pathname
-    const { hasPermission, permissions, user, isSuperAdmin } = useAuth()
+    const { hasPermission, permissions, user, isSuperAdmin, isSalesPerson } = useAuth()
 
     // Filter nav items strictly based on user permissions & superadmin status
     const visibleNavItems = React.useMemo(() => {
@@ -199,6 +199,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                 if (item.items && item.items.length > 0) {
                     const visibleSubItems = item.items.filter((sub) => {
                         if (sub.superAdminOnly && !isSuper) return false
+                        if (isSalesPerson && !isSuper && sub.title === "Clients") return false
                         if (isSuper) return true
                         if (!sub.permission) return true
                         const activePermissions = permissions && permissions.length > 0
@@ -230,7 +231,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                 return item
             })
             .filter((item): item is NavItem => item !== null)
-    }, [hasPermission, permissions, user, isSuperAdmin])
+    }, [hasPermission, permissions, user, isSuperAdmin, isSalesPerson])
 
     function NavMainItem({ item, pathname }: { item: any; pathname: string | null }) {
         const hasActiveSubItem = item.items?.some((subItem: any) =>
